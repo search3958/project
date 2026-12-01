@@ -8,6 +8,9 @@
   const STORE_NAME = 'images';
   const DB_VERSION = 1;
 
+  const AD_CLIENT = 'ca-pub-6151036058675874';
+  const AD_SLOT = '3695134123';
+
   // URL に ?from=saetab があるときだけ現在の壁紙を表示する
   const SHOW_CURRENT = new URLSearchParams(location.search).get('from') === 'saetab';
 
@@ -31,6 +34,8 @@
     progressBar: $('progress-bar'),
     progressText: $('progress-text'),
     imageGrid: $('image-grid'),
+    homeAd: $('home-ad'),
+    galleryAd: $('gallery-ad'),
     modal: $('modal'),
     modalTitle: $('modal-title'),
     modalText: $('modal-text'),
@@ -246,11 +251,36 @@
     return zipCache.get(cat.name);
   }
 
+  /* ===== 広告 ===== */
+  // 表示中の枠に ins を作ってから push する。
+  // 非表示の枠に push すると幅 0 として扱われ、広告が入らないことがあるため。
+  function mountAd(container) {
+    if (!container || container.querySelector('ins')) return;
+
+    const ins = document.createElement('ins');
+    ins.className = 'adsbygoogle';
+    ins.style.display = 'block';
+    ins.dataset.adClient = AD_CLIENT;
+    ins.dataset.adSlot = AD_SLOT;
+    ins.dataset.adFormat = 'auto';
+    ins.dataset.fullWidthResponsive = 'true';
+    container.append(ins);
+
+    requestAnimationFrame(() => {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (e) {
+        console.warn('広告の読み込みに失敗:', e);
+      }
+    });
+  }
+
   /* ===== ギャラリーの表示切り替え（下からフェード） ===== */
   function setGalleryOpen(open) {
     el.gallery.classList.toggle('active', open);
     el.gallery.inert = !open;
     el.gallery.setAttribute('aria-hidden', String(!open));
+    if (open) mountAd(el.galleryAd);
   }
 
   /* ===== カテゴリ一覧 ===== */
@@ -569,25 +599,11 @@
     if (e.key === 'Escape') closeModal();
   });
 
-    /* ===== 広告 ===== */
-  // push は DOM 内の未処理の ins をまとめて埋めるので、1回だけ呼ぶ
-  function pushAds() {
-    const pending = [...document.querySelectorAll('ins.adsbygoogle')]
-      .filter((ins) => !ins.dataset.adsbygoogleStatus);
-    if (!pending.length) return;
-
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (e) {
-      console.warn('広告の読み込みに失敗:', e);
-    }
-  }
-
   /* ===== 初期化 ===== */
   async function init() {
     el.currentCard.hidden = !SHOW_CURRENT;
     refreshPreview().catch((e) => console.error('プレビュー更新エラー:', e));
-    pushAds();
+    mountAd(el.homeAd);
 
     try {
       categories = await loadIndex();
