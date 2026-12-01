@@ -1,150 +1,79 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-
 <head>
-    <meta charset="UTF-8">
-    <title>壁紙を選択</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-    <link href="light.css" rel="stylesheet">
-    <link href="style.css" rel="stylesheet">
-    <script type="importmap">
-    {
-      "imports": {
-        "@material/web/": "https://esm.run/@material/web/"
-      }
-    }
-  </script>
-    <script type="module">
-        import '@material/web/all.js';
-        import { styles as typescaleStyles } from '@material/web/typography/md-typescale-styles.js';
-
-        document.adoptedStyleSheets.push(typescaleStyles.styleSheet);
-    </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>無料背景素材 | Sentaro</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6151036058675874"
+    crossorigin="anonymous"></script>
+  <script src="app.js" defer></script>
 </head>
-
 <body>
+  <div class="app">
+    <header class="top-app-bar">
+      <button id="back-button" class="icon-button state" aria-label="戻る" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <h1 id="app-title">背景素材</h1>
+      <button id="theme-random-button" class="button filled state" hidden>このテーマをランダム設定</button>
+    </header>
 
-    <div class="view-wrapper active" id="loading-container">
-        <div id="home-grid">
-            <div id="current-wallpaper-card" class="grid-card">
-                <div id="current-wallpaper-image"></div>
-                <div id="current-wallpaper-details">
-                    <div class="label">現在の壁紙</div>
-                    <div id="current-wallpaper-name">読み込み中...</div>
-                    <div id="current-wallpaper-meta">設定を確認しています</div>
-                </div>
-            </div>
-
-            <div id="upload-panel" class="grid-card">
-                <div class="panel-content">
-                    <span class="material-symbols-outlined panel-icon">photo_library</span>
-                    <h2>自分の写真を使う</h2>
-                    <p>画像は複数枚まとめてアップロードできます。Newtabを開くたびに、その中からランダムで1枚を表示します。</p>
-                    <md-filled-button id="upload-button">
-                        画像を選択
-                        <input type="file" id="file-input" accept="image/*" multiple style="display: none;">
-                    </md-filled-button>
-                </div>
-            </div>
-
-            <div id="list-panel" class="grid-card">
-                <div class="panel-content">
-                    <span class="material-symbols-outlined panel-icon">auto_awesome_mosaic</span>
-                    <h2>デフォルトテーマから選ぶ</h2>
-                    <p>好きなテーマ（フォルダ）を1つ選ぶと、収録された壁紙をランダムで表示します。</p>
-                    <div id="loading-status">
-                        <div id="loading-bar-container">
-                            <div id="loading-bar">0%</div>
-                        </div>
-                        <p id="loading-text">準備中...</p>
-                    </div>
-                    <md-filled-button id="show-list-button" style="display: none;">
-                        テーマを見る
-                    </md-filled-button>
-                </div>
-            </div>
+    <main class="views">
+      <section id="view-home" class="view">
+        <div id="current-card" class="current-card">
+          <div id="current-wallpaper-image"></div>
+          <div class="current-details">
+            <span class="label">現在の壁紙</span>
+            <p id="current-wallpaper-name" class="current-name">-</p>
+            <p id="current-wallpaper-meta" class="current-meta"></p>
+            <button id="upload-button" class="button tonal state">画像をアップロード</button>
+            <input type="file" id="file-input" accept="image/*" multiple hidden>
+          </div>
         </div>
+
+        <h2 class="section-title">テーマから選ぶ<br><small>ご利用の際は制作物か説明欄等にクレジット表記をお願いいたします (商用利用可能)<br>例: Sentaroによる画像 search3958.github.io</small></h2>
+        <p id="index-status" class="status">カテゴリを読み込み中…</p>
+        <div id="category-grid" class="category-grid"></div>
+
+        <div class="ad-wrap">
+          <ins class="adsbygoogle"
+            style="display:block"
+            data-ad-client="ca-pub-6151036058675874"
+            data-ad-slot="3695134123"
+            data-ad-format="auto"
+            data-full-width-responsive="true"></ins>
+        </div>
+      </section>
+
+      <section id="view-gallery" class="view overlay" aria-hidden="true" inert>
+        <div id="gallery-status" class="gallery-status" hidden>
+          <div class="progress"><div id="progress-bar"></div></div>
+          <p id="progress-text"></p>
+        </div>
+        <div id="image-grid" class="image-grid"></div>
+
+        <div class="ad-wrap">
+          <ins class="adsbygoogle"
+            style="display:block"
+            data-ad-client="ca-pub-6151036058675874"
+            data-ad-slot="3695134123"
+            data-ad-format="auto"
+            data-full-width-responsive="true"></ins>
+        </div>
+      </section>
+    </main>
+
+    <div id="modal" class="modal-overlay" aria-hidden="true">
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h2 id="modal-title"></h2>
+        <p id="modal-text" class="modal-text"></p>
+        <div id="modal-actions" class="modal-actions"></div>
+      </div>
     </div>
-
-    <div id="genre-view" class="view-wrapper offscreen-right">
-        <header>
-            <span id="back-to-home" class="material-symbols-outlined"
-                style="display:inline-flex;"><md-ripple></md-ripple>arrow_back</span>
-            <h1 id="app-title">壁紙を選択</h1>
-        </header>
-        <div id="genre-content">
-            <div id="genre-list">
-            </div>
-        </div>
-    </div>
-
-    <div id="gallery-view" class="view-wrapper offscreen-right">
-        <header>
-            <span id="back-button" class="material-symbols-outlined"
-                style="display:inline-flex;"><md-ripple></md-ripple>arrow_back</span>
-            <h1 id="gallery-title-header"></h1>
-            <md-filled-button id="set-theme-random-button">
-                <span slot="icon" class="material-symbols-outlined">shuffle</span>
-                このテーマをランダム設定
-            </md-filled-button>
-        </header>
-        <div id="gallery-content">
-            <div id="image-gallery">
-            </div>
-        </div>
-    </div>
-
-
-    <md-dialog id="image-action-dialog" type="alert">
-        <div slot="headline" id="dialog-image-name">壁紙アクション</div>
-        <div slot="content">
-            <md-list id="action-list">
-                <md-list-item data-action="setNewtab">
-                    <span slot="headline">Newtabに設定</span>
-                    <span slot="start" class="material-symbols-outlined">wallpaper</span>
-                </md-list-item>
-                <md-list-item data-action="setLight">
-                    <span slot="headline">ライトを設定</span>
-                    <span slot="start" class="material-symbols-outlined">light_mode</span>
-                </md-list-item>
-                <md-list-item data-action="setDark">
-                    <span slot="headline">ダークを設定</span>
-                    <span slot="start" class="material-symbols-outlined">dark_mode</span>
-                </md-list-item>
-            </md-list>
-            <md-list id="action-list">
-                <md-list-item data-action="copyUrl">
-                    <span slot="headline">URLをコピー</span>
-                    <span slot="start" class="material-symbols-outlined">link</span>
-                </md-list-item>
-                <md-list-item data-action="download">
-                    <span slot="headline">クレジットを表記して保存</span>
-                    <span slot="start" class="material-symbols-outlined">download</span>
-                </md-list-item>
-            </md-list>
-        </div>
-    </md-dialog>
-
-    <md-dialog id="completion-dialog" type="alert">
-        <div slot="headline" id="completion-title"></div>
-        <div slot="content">
-            <p id="completion-message"></p>
-        </div>
-    </md-dialog>
-
-    <a id="download-link" style="display: none;"></a>
-
-    <script src="script.js"></script>
-    <style>
-        dialog::backdrop {
-            background: #0004 !important;
-        }
-    </style>
+  </div>
 </body>
 
+<script src="https://search3958.github.io/check.js"></script>
 </html>
