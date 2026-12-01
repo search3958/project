@@ -569,15 +569,18 @@
     if (e.key === 'Escape') closeModal();
   });
 
-  /* ===== 広告 ===== */
+    /* ===== 広告 ===== */
+  // push は DOM 内の未処理の ins をまとめて埋めるので、1回だけ呼ぶ
   function pushAds() {
-    document.querySelectorAll('ins.adsbygoogle').forEach(() => {
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch (e) {
-        console.warn('広告の読み込みに失敗:', e);
-      }
-    });
+    const pending = [...document.querySelectorAll('ins.adsbygoogle')]
+      .filter((ins) => !ins.dataset.adsbygoogleStatus);
+    if (!pending.length) return;
+
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch (e) {
+      console.warn('広告の読み込みに失敗:', e);
+    }
   }
 
   /* ===== 初期化 ===== */
